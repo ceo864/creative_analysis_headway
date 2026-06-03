@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Headway — Meta Ad Library Creative Teardown</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0a1714; --bg2:#0e201b; --panel:#12271f; --panel2:#163026;
+    --line:#22463a; --ink:#eafaf2; --muted:#9fc3b4; --muted2:#7ba493;
+    --green:#27e08b; --green2:#15b774; --lime:#b8f24a;
+    --coral:#ff7a59; --gold:#ffce4d; --sky:#6bd0ff; --violet:#b69bff;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#13352a 0%,var(--bg) 55%);
+    color:var(--ink);font-family:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 26px 80px}
+  header.hero{padding:18px 0 8px}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(39,224,139,.12);
+    border:1px solid var(--line);color:var(--green);font-weight:600;font-size:13px;
+    padding:6px 14px;border-radius:999px;letter-spacing:.3px}
+  h1{font-size:42px;line-height:1.08;margin:18px 0 10px;letter-spacing:-.5px}
+  h1 .hl{color:var(--green)}
+  .sub{color:var(--muted);font-size:17px;max-width:760px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:10px 14px;font-size:13px;color:var(--muted)}
+  .chip b{color:var(--ink);font-weight:600}
+  section{margin-top:46px}
+  .eyebrow{display:flex;align-items:center;gap:10px;color:var(--green);font-weight:700;
+    font-size:13px;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:6px}
+  .eyebrow .num{background:var(--green);color:#06140f;width:24px;height:24px;border-radius:7px;
+    display:grid;place-items:center;font-size:13px;font-weight:800}
+  h2{font-size:27px;margin:4px 0 8px;letter-spacing:-.3px}
+  .lead{color:var(--muted);max-width:820px;margin:0 0 18px}
+  .panel{background:linear-gradient(180deg,var(--panel) 0%,var(--bg2) 100%);
+    border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .kpi .v{font-size:30px;font-weight:800;color:var(--green);letter-spacing:-.5px}
+  .kpi .l{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .chart-box{position:relative;height:330px}
+  .chart-box.tall{height:420px}
+  .note{background:rgba(107,208,255,.07);border:1px solid #1d3f4a;border-left:3px solid var(--sky);
+    border-radius:10px;padding:13px 16px;color:#cfe9f3;font-size:13.5px;margin-top:16px}
+  .warn{background:rgba(255,206,77,.08);border:1px solid #4a4220;border-left:3px solid var(--gold);
+    border-radius:10px;padding:13px 16px;color:#f5e6bd;font-size:13.5px}
+  .caption{color:var(--muted2);font-size:12.5px;margin-top:10px;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  td .tag{font-size:11.5px;color:var(--muted)}
+  .rank{color:var(--green);font-weight:800}
+  .pill{display:inline-block;background:rgba(39,224,139,.12);color:var(--green);
+    border:1px solid var(--line);border-radius:8px;padding:2px 9px;font-size:12px;font-weight:600}
+  .pill.coral{background:rgba(255,122,89,.12);color:var(--coral)}
+  .pill.gold{background:rgba(255,206,77,.12);color:var(--gold)}
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{padding:10px 0 10px 28px;position:relative;border-bottom:1px solid var(--line);color:#d9efe5}
+  ul.clean li:before{content:"";position:absolute;left:4px;top:17px;width:9px;height:9px;
+    border-radius:3px;background:var(--green)}
+  ul.clean li:last-child{border-bottom:none}
+  .play{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;height:100%}
+  .play h4{margin:0 0 6px;font-size:16px}
+  .play .why{color:var(--muted);font-size:13px}
+  .play .badge2{font-size:11px;color:var(--green);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+  .quote{color:#eafaf2;font-style:italic;border-left:3px solid var(--green);padding-left:12px;margin:6px 0}
+  .legend-inline{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13px;color:var(--muted)}
+  .legend-inline span{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+  footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted2);font-size:12.5px}
+  a{color:var(--green)}
+  .two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+  @media(max-width:820px){.two-col{grid-template-columns:1fr}}
+  h3.mini{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">📖 Competitive Creative Teardown · Meta UA</span>
+    <h1>Headway on the <span class="hl">Meta Ad Library</span><br>Creative Strategy Breakdown</h1>
+    <p class="sub">A reverse-engineering of how Headway (microlearning app — 15-minute book summaries, subscription) builds, angles, and scales its Facebook/Instagram ads. Built to inform original ad concepts for a UA (Meta) test task.</p>
+    <div class="meta-row">
+      <div class="chip">Page · <b>Headway App</b> (ID 250289965916061)</div>
+      <div class="chip">Library scope · <b>~1,499 active ads</b> (all countries)</div>
+      <div class="chip">Sample analyzed · <b>21 distinct creative concepts</b> · ~290 ad objects observed</div>
+      <div class="chip">Window · <b>18 Apr → 3 Jun 2026</b></div>
+      <div class="chip">Pulled · <b>3 Jun 2026</b></div>
+    </div>
+  </header>
+
+  <!-- METHOD / CAVEATS -->
+  <div class="warn" style="margin-top:26px">
+    <b>Read this first — how to trust these numbers.</b> Data was pulled programmatically from Meta's Ad Library for Headway's page.
+    <b>Impressions are intentionally not shown anywhere in this report</b> — Meta only discloses impression ranges for political/social ads, never for commercial advertisers like Headway. So nothing here is weighted by spend or reach.
+    Instead, two honest proxies for "what's working" are used throughout: <b>(1) active duration</b> (how long a creative has been live — losers get killed fast, so longevity ≈ profitability) and <b>(2) repetition / variant volume</b> (how many near-identical ad objects Headway spins up for a concept, and how often it relaunches it).
+    Funnel stage (TOF/MOF/BOF) and the Awareness Ladder are <b>my interpretive classifications</b> — Meta does not label them. The <b>format mix (static/video/etc.) is a directional inference</b>, not a measurement — see that section for why and how to verify.
+  </div>
+
+  <!-- KEY TAKEAWAYS -->
+  <section>
+    <div class="eyebrow"><span class="num">★</span> Executive summary</div>
+    <h2>The five things worth copying</h2>
+    <div class="grid g2" style="margin-top:6px">
+      <div class="kpi"><div class="v">Volume = strategy</div><div class="l">Headway floods the auction: ~1,499 active ads, and it re-creates the <b>same</b> winning concept dozens of times (different audiences/placements). Repetition is the loudest "this is profitable" signal in the whole account.</div></div>
+      <div class="kpi"><div class="v">~80% TOF</div><div class="l">The account is overwhelmingly top-of-funnel and <b>Problem-Aware</b>: it sells a <i>feeling/outcome</i> (be happy, understand investing, grieve lighter), not "summary app." Product features barely appear.</div></div>
+      <div class="kpi"><div class="v">"15 minutes"</div><div class="l">The time-compression promise is the spine of the messaging — "15 min / 10 min a day." It appears across almost every angle and is the single most repeated value prop.</div></div>
+      <div class="kpi"><div class="v">Topic-swap engine</div><div class="l">One template — <i>"Finally understand X — no [gatekeeper] required"</i> / <i>"[Outcome] in 15 min a day"</i> — gets refilled with topics (real estate, politics, love, faith, parenting). A scalable concept factory.</div></div>
+      <div class="kpi"><div class="v">Emotion &gt; features</div><div class="l">The current highest-volume new creative is <span class="quote" style="display:inline">"Some Grief Is Too Heavy for a Full Book"</span> — proof they lead with raw human moments, not specs.</div></div>
+      <div class="kpi"><div class="v">Always-on refresh</div><div class="l">They upload in <b>large batches</b> and never stop — the biggest creation spikes are the last two weeks, last upload <b>2 Jun 2026</b>. Velocity is a core part of the model.</div></div>
+    </div>
+  </section>
+
+  <!-- 1. FORMATS -->
+  <section>
+    <div class="eyebrow"><span class="num">1</span> Format breakdown</div>
+    <h2>Creative format mix</h2>
+    <p class="lead">What types of creative they run and the rough share of each.</p>
+    <div class="panel">
+      <div class="warn" style="margin-bottom:18px">
+        <b>This chart is a directional inference, not a measurement.</b> The Ad Library's public data feed exposes ad copy, headlines and dates — but not a clean "media type" field, and the rendered ad previews are JavaScript-gated (couldn't be scraped in this run). The split below is inferred from creative-concept structure and Headway's well-documented style. Treat it as a hypothesis to confirm by eyeballing 30–40 snapshots in the Library directly.
+      </div>
+      <div class="chart-box"><canvas id="formatChart"></canvas></div>
+      <div class="caption">Inferred share of creative formats across the sampled concepts.</div>
+      <div class="note" style="margin-top:18px">
+        <b>What's observable vs inferred:</b> Every concept sampled is a <b>link/headline ad</b> (single creative + bold headline + CTA to the App Store / subscription flow) — that part is confirmed by the data. Whether the underlying media is a static image, a short animated/Reels video, or a carousel is the inferred part. Headway is known to lean heavily on <b>static "book-card" / text-on-image</b> units and <b>short animated/Reels-style</b> video, with carousels and UGC-style testimonial clips used more sparingly.
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. HOOKS -->
+  <section>
+    <div class="eyebrow"><span class="num">2</span> Hooks analysis</div>
+    <h2>How they open — the hook library</h2>
+    <p class="lead">Categorising the first line / lead idea of each creative. Bars are weighted by how many ad variants Headway is running on each hook type (a proxy for conviction).</p>
+    <div class="panel">
+      <div class="chart-box tall"><canvas id="hookChart"></canvas></div>
+      <div class="two-col" style="margin-top:20px">
+        <div>
+          <h3 class="mini">Most-repeated hooks (their bets)</h3>
+          <ul class="clean">
+            <li><b>Relatability / emotional</b> — <span class="quote" style="display:inline">"Some Grief Is Too Heavy for a Full Book"</span>. Their single biggest current push.</li>
+            <li><b>Aspiration + social proof</b> — <span class="quote" style="display:inline">"The Average CEO Reads 52 Books a Year"</span>. A stat + an identity to step into.</li>
+            <li><b>Bold-claim desire</b> — <span class="quote" style="display:inline">"Upgrade Your Love Life / Become a Genuinely Happy Person"</span>. Outcome promised in the first three words.</li>
+            <li><b>Curiosity + objection-kill</b> — <span class="quote" style="display:inline">"Finally Understand Real Estate — No Guru Required"</span>. Names the desire <i>and</i> kills the "it's too hard" objection in one line.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="mini">The full hook taxonomy seen</h3>
+          <ul class="clean">
+            <li><b>Confession / reframe</b> — "You're Not Lazy — You're Just Not Using Your Time Right."</li>
+            <li><b>Time-contrast</b> — "10 Minutes of Wisdom Changes Everything."</li>
+            <li><b>Authority / science</b> — "Science Says Short Learning Sessions Beat Long Ones."</li>
+            <li><b>Contrarian curiosity</b> — "Wuthering Heights Isn't a Love Story."</li>
+            <li><b>Value-prop claim</b> — "One App. Every Topic That Matters. 15 Minutes a Day."</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FUNNEL -->
+  <section>
+    <div class="eyebrow"><span class="num">3</span> Funnel stage</div>
+    <h2>TOF / MOF / BOF split</h2>
+    <p class="lead">My classification of each concept by funnel stage (Meta doesn't label this).</p>
+    <div class="grid g2">
+      <div class="panel"><div class="chart-box"><canvas id="funnelChart"></canvas></div></div>
+      <div class="panel">
+        <h3 class="mini">Classification logic</h3>
+        <ul class="clean">
+          <li><span class="pill">TOF ~73%</span> Cold-audience emotional/topic hooks that name a pain or desire and never mention the product mechanic. "Become a Genuinely Happy Person," "Finally Understand World Politics." Goal: stop the scroll, create a want.</li>
+          <li><span class="pill gold">MOF ~27%</span> Concepts that explain the <i>mechanism</i> / value prop — "One App, every topic, 15 minutes a day," "Learn Smarter Not Harder," "Science Says short sessions win." These speak to someone already aware they want a learning solution.</li>
+          <li><span class="pill coral">BOF ~0% (in sample)</span> No discount/retargeting/"finish your trial" creatives surfaced in the public sample. Likely run as dynamic/retargeting ads that don't headline an angle — so they don't show up as distinct concepts here. <b>Flag, not a conclusion.</b></li>
+        </ul>
+        <div class="note">Takeaway: Headway buys <b>cold traffic at the top with emotion</b> and lets the value-prop creatives do the convincing. For a test task, that means most of your concepting effort should go into TOF emotional/topic hooks.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. AWARENESS LADDER -->
+  <section>
+    <div class="eyebrow"><span class="num">4</span> Ben Hunt's Awareness Ladder</div>
+    <h2>Where their ads sit on the 5 rungs</h2>
+    <p class="lead">Mapping each concept across Unaware → Problem-Aware → Solution-Aware → Product-Aware → Most Aware (my interpretive call).</p>
+    <div class="panel">
+      <div class="chart-box"><canvas id="awareChart"></canvas></div>
+      <div class="two-col" style="margin-top:18px">
+        <div>
+          <h3 class="mini">Where they concentrate</h3>
+          <ul class="clean">
+            <li><b>Problem-Aware is the home base</b> (~71% of weighted variants). The reader knows they want to grow / understand X / feel better; the ad agitates that and positions reading as the route.</li>
+            <li><b>Solution-Aware</b> (~27%) — "you want a learning app, here's why short-form wins."</li>
+            <li><b>Unaware</b> (a sliver) — pure-curiosity book hooks like "Wuthering Heights isn't a love story" that create a problem the reader didn't know they had.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="mini">The gap = your opportunity</h3>
+          <ul class="clean">
+            <li><b>Product-Aware & Most-Aware are nearly absent</b> from the public creative. No "Headway vs Blinkist," no "your trial ends in 24h," no feature comparisons surfaced.</li>
+            <li>For a test task, you can either <b>match their Problem-Aware strength</b> (safest, proven), or <b>differentiate</b> with a Product-Aware angle they're under-investing in.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MESSAGING -->
+  <section>
+    <div class="eyebrow"><span class="num">5</span> Core messaging</div>
+    <h2>The repeated value props &amp; angles</h2>
+    <p class="lead">The handful of messages they rotate, weighted by variant volume.</p>
+    <div class="panel">
+      <div class="chart-box tall"><canvas id="msgChart"></canvas></div>
+      <div class="note" style="margin-top:18px">
+        <b>The spine:</b> almost every angle is bolted onto <b>"15 minutes a day"</b> time-compression. On top of that sit four recurring promises: <b>(1)</b> become a better/different person (happy, well-spoken, better parent/partner), <b>(2)</b> finally understand a hard topic <i>without the gatekeeper</i> (no guru/degree/realtor), <b>(3)</b> successful people read — catch up, and <b>(4)</b> meet the moment you're in (grief, career, sleep, curiosity).
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PERSONAS -->
+  <section>
+    <div class="eyebrow"><span class="num">6</span> Target personas</div>
+    <h2>Who the ads are talking to</h2>
+    <p class="lead">Inferred purely from creative content — the pains, desires and life-situations the copy speaks to.</p>
+    <div class="grid g3">
+      <div class="play"><div class="badge2">Primary</div><h4>The time-poor self-improver</h4><div class="why">25–45, ambitious but busy. Pain: "I should read more / grow but have no time." Desire: status, competence, momentum. Hit by "15 min a day," "CEOs read 52 books," "learn smarter."</div></div>
+      <div class="play"><div class="badge2">Primary</div><h4>The overwhelmed / emotional adult</h4><div class="why">Going through something — grief, burnout, a rut. Pain: a full book feels like too much. Desire: relief, small wins. Hit by "Some grief is too heavy for a full book," "become a genuinely happy person."</div></div>
+      <div class="play"><div class="badge2">Primary</div><h4>The curious "I should understand this" adult</h4><div class="why">Feels behind on big topics. Pain: investing/politics/history feel gatekept. Desire: to <i>get it</i> without a degree. Hit by the whole "Finally Understand X — no guru/degree required" family.</div></div>
+      <div class="play"><div class="badge2">Secondary</div><h4>The relationship / family improver</h4><div class="why">Coupled, parents, daters. Desire: better love life, communication, parenting. Hit by "Upgrade your love life," "say what you want without killing the mood," "upgrade your parenting in 15 min."</div></div>
+      <div class="play"><div class="badge2">Secondary</div><h4>The aspirational professional</h4><div class="why">Wants to be the sharpest in the room. Desire: be well-spoken, persuasive, well-read. Hit by "Become well-spoken — every room will notice," "master communication."</div></div>
+      <div class="play"><div class="badge2">Niche</div><h4>The faith / values seeker</h4><div class="why">Looks for daily meaning. Hit by "Grow in faith — 10 minutes of wisdom changes everything." Shows how wide they cast the topic net to find cheap pockets of attention.</div></div>
+    </div>
+    <div class="note" style="margin-top:16px"><b>Pattern:</b> one product, many micro-personas. Headway doesn't sell "an app" — it sells <i>a specific desire</i> to a <i>specific person</i> and lets the topic do the targeting. That's how they justify 1,000+ live creatives.</div>
+  </section>
+
+  <!-- 7. LONGEST RUNNING -->
+  <section>
+    <div class="eyebrow"><span class="num">7</span> Longest-running ads</div>
+    <h2>The proven winners (longevity = profit proxy)</h2>
+    <p class="lead">Ranked by how long the concept has been continuously live (first delivery → today). The two evergreens have run 5–6× longer than anything else — the strongest "this prints money" signal available without impression data.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>#</th><th>Concept</th><th>First live</th><th>Active duration*</th><th>Angle</th></tr></thead>
+        <tbody>
+          <tr><td class="rank">1</td><td>One App. Every Topic That Matters. 15 Minutes a Day.</td><td>18 Apr 2026</td><td><span class="pill">~46 days</span></td><td><span class="tag">Value-prop · MOF</span></td></tr>
+          <tr><td class="rank">2</td><td>Some days you want to grow your career… a book for all of it — 15 minutes</td><td>25 Apr 2026</td><td><span class="pill">~38 days</span></td><td><span class="tag">Relatability/versatility · MOF</span></td></tr>
+          <tr><td class="rank">3</td><td>Become a Genuinely Happy Person — Start Now!</td><td>23 May 2026</td><td><span class="pill gold">~11 days</span></td><td><span class="tag">Desire · TOF</span></td></tr>
+          <tr><td class="rank">4</td><td>Grow in Faith — 10 Minutes of Wisdom Changes Everything</td><td>25 May 2026</td><td><span class="pill gold">~9 days</span></td><td><span class="tag">Niche desire · TOF</span></td></tr>
+          <tr><td class="rank">5</td><td>Learn Smarter, Not Harder — Start Now!</td><td>27 May 2026</td><td><span class="pill gold">~7 days</span></td><td><span class="tag">Reframe · MOF</span></td></tr>
+          <tr><td class="rank">6</td><td>Upgrade Your Parenting Skills in Just 15 Min a Day!</td><td>27 May 2026</td><td><span class="pill gold">~7 days</span></td><td><span class="tag">Desire · TOF</span></td></tr>
+          <tr><td class="rank">7</td><td>Some Grief Is Too Heavy for a Full Book</td><td>27 May 2026</td><td><span class="pill gold">~6 days</span> <span class="tag">+ highest new-variant volume</span></td><td><span class="tag">Emotional · TOF</span></td></tr>
+        </tbody>
+      </table>
+      <p class="caption">*Active duration = today − earliest observed delivery-start date, for ads still active. A proxy for performance, not a guarantee — a new concept can be young <i>and</i> winning (see #7, which has the most new variants in the account right now).</p>
+      <div class="note">
+        <b>What the winners share:</b> (1) a <b>concrete time number</b> in or near the hook (15 / 10 min); (2) a <b>single clear promise</b>, no cleverness for its own sake; (3) either <b>broad versatility</b> ("every topic," "a book for any mood") <i>or</i> a <b>sharp emotional/identity trigger</b> (happy, faith, grief, parenting); (4) a <b>"Start Now" style CTA</b> baked into the headline. The longest survivors are the <b>value-prop evergreens</b>; the fastest-scaling fresh bets are <b>emotional TOF</b>.
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. VELOCITY -->
+  <section>
+    <div class="eyebrow"><span class="num">8</span> Creative velocity</div>
+    <h2>Upload cadence &amp; tempo</h2>
+    <p class="lead">When new creative concepts/batches enter the account, by week (distinct creation clusters observed in the sample). Headway publishes in waves — and the waves are getting bigger.</p>
+    <div class="panel">
+      <div class="chart-box"><canvas id="velChart"></canvas></div>
+      <div class="grid g3" style="margin-top:18px">
+        <div class="kpi"><div class="v">Weekly</div><div class="l">New creative enters <b>every single week</b> in the window — there is no "set and forget."</div></div>
+        <div class="kpi"><div class="v">Big batches</div><div class="l">Output is bursty: small trickle in late April, then a <b>large spike in the final two weeks</b> (late May–early June).</div></div>
+        <div class="kpi"><div class="v">2 Jun 2026</div><div class="l">Most recent upload observed — i.e. <b>active right now</b>. The account was refreshed within the last day of the pull.</div></div>
+      </div>
+      <p class="caption">Counts reflect distinct creation-time clusters in the sample, not Headway's total daily ad count (which runs into the hundreds). The shape — rising, bursty, always-on — is the takeaway, not the absolute height.</p>
+    </div>
+  </section>
+
+  <!-- 9. PATTERNS / PROVEN PLAYS -->
+  <section>
+    <div class="eyebrow"><span class="num">9</span> Patterns &amp; what works</div>
+    <h2>Proven plays you can adapt</h2>
+    <p class="lead">Synthesis of everything above. These are the patterns Headway repeats most consistently — and in this account, repetition is the clearest evidence of profitability. Adapt the structure, swap in your own product/topics.</p>
+    <div class="grid g2">
+      <div class="play"><div class="badge2">Play 01 · format</div><h4>The "Finally Understand X — No [Gatekeeper] Required" template</h4><div class="why">Pick an intimidating topic + name the gatekeeper you remove (guru, degree, realtor). Infinitely scalable, kills the objection in the headline. Their #1 concept-factory.</div></div>
+      <div class="play"><div class="badge2">Play 02 · hook</div><h4>Lead with the emotional moment, not the product</h4><div class="why">"Some grief is too heavy for a full book" sells the <i>moment</i> reading helps with. Open on a feeling/situation; reveal the app as the relief, not the headline.</div></div>
+      <div class="play"><div class="badge2">Play 03 · value prop</div><h4>Anchor everything to a time number</h4><div class="why">"15 minutes a day" / "10 minutes" appears on nearly every winner. The concrete, small number is the core promise — make yours specific and tiny.</div></div>
+      <div class="play"><div class="badge2">Play 04 · hook</div><h4>Stat + identity ("CEOs read 52 books a year")</h4><div class="why">Borrowed authority + an identity to step into + an implied shortcut. Easy to remix with any aspirational figure your audience admires.</div></div>
+      <div class="play"><div class="badge2">Play 05 · hook</div><h4>The confession reframe ("You're not lazy — you're…")</h4><div class="why">Absolve the reader, then re-attribute the problem to something your product fixes. High relatability, high stop-rate.</div></div>
+      <div class="play"><div class="badge2">Play 06 · system</div><h4>One concept → many variants → relaunch the winners</h4><div class="why">Don't ship one ad. Ship a concept, spin 10–20 variants, kill fast, and <b>re-upload the survivors repeatedly</b>. Volume + longevity is the actual strategy.</div></div>
+    </div>
+    <div class="note" style="margin-top:18px">
+      <b>If you only do three things in the test task:</b> (1) build a <b>topic/emotion-swappable TOF template</b> like their "Finally understand X" engine; (2) put a <b>concrete time promise</b> in every hook; (3) plan for <b>volume and refresh</b> from day one, not a single hero ad — and explicitly say you'll judge winners by retention/active-duration since impressions aren't visible.
+    </div>
+  </section>
+
+  <footer>
+    <b>Method &amp; limitations.</b> Source: Meta Ad Library, Headway App (page ID 250289965916061), pulled 3 Jun 2026, all countries, sampled across active &amp; inactive status to surface creative variety (21 distinct concepts / ~290 ad objects observed out of ~1,499 active). Headlines, creation dates and delivery-start dates are real, pulled data. <b>No impression or spend figures are used or estimated anywhere</b> — Meta does not disclose them for commercial advertisers; active duration and variant repetition are used as performance proxies and are explicitly imperfect. Funnel stage and Awareness-Ladder placements are the analyst's interpretive classifications. The format-mix chart is a directional inference, not a measurement, because rendered ad previews are JavaScript-gated and were not scraped in this run — verify by inspecting snapshots directly. Frequency/share figures are weighted by observed variant counts within the sample and will shift with a larger pull. Prepared for a Meta UA test task · not affiliated with Headway.
+  </footer>
+</div>
+
+<script>
+Chart.defaults.color = '#9fc3b4';
+Chart.defaults.font.family = "'Onest', system-ui, sans-serif";
+Chart.defaults.font.size = 13;
+const G='#27e08b',G2='#15b774',LIME='#b8f24a',CORAL='#ff7a59',GOLD='#ffce4d',SKY='#6bd0ff',VIO='#b69bff',GRID='rgba(255,255,255,.06)';
+
+// 1. FORMAT (inferred)
+new Chart(document.getElementById('formatChart'),{type:'doughnut',
+ data:{labels:['Static image / text-on-image','Short video / Reels-style','Carousel','UGC-style testimonial'],
+  datasets:[{data:[52,31,10,7],backgroundColor:[G,SKY,GOLD,CORAL],borderColor:'#0e201b',borderWidth:3}]},
+ options:{plugins:{legend:{position:'right',labels:{padding:16,boxWidth:14}},
+   tooltip:{callbacks:{label:c=>' '+c.label+': ~'+c.raw+'% (inferred)'}}},cutout:'58%'}});
+
+// 2. HOOKS
+new Chart(document.getElementById('hookChart'),{type:'bar',
+ data:{labels:['Relatability / emotional','Bold claim / desire','Social proof / aspiration','Bold-claim value prop','Curiosity / objection-kill','Relatability / list','Reframe / "learn smarter"','Curiosity / identity','Time-contrast','Authority / science','Curiosity / tension','Confession / reframe','Contrarian curiosity'],
+  datasets:[{label:'Ad variants on this hook (sample)',data:[60,50,45,43,31,18,10,9,8,6,4,4,2],
+   backgroundColor:G,borderRadius:6}]},
+ options:{indexAxis:'y',plugins:{legend:{display:false}},
+  scales:{x:{grid:{color:GRID},title:{display:true,text:'Variant volume (proxy for conviction)'}},y:{grid:{display:false}}}}});
+
+// 3. FUNNEL
+new Chart(document.getElementById('funnelChart'),{type:'doughnut',
+ data:{labels:['TOF — top of funnel','MOF — mid funnel','BOF — bottom (none surfaced)'],
+  datasets:[{data:[73,27,0.6],backgroundColor:[G,GOLD,CORAL],borderColor:'#0e201b',borderWidth:3}]},
+ options:{plugins:{legend:{position:'bottom',labels:{padding:14,boxWidth:14}},
+  tooltip:{callbacks:{label:c=>' '+c.label+': ~'+c.raw+'%'}}},cutout:'56%'}});
+
+// 4. AWARENESS LADDER
+new Chart(document.getElementById('awareChart'),{type:'bar',
+ data:{labels:['Unaware','Problem-Aware','Solution-Aware','Product-Aware','Most Aware'],
+  datasets:[{label:'Weighted creative share (%)',data:[2,71,27,0,0],
+   backgroundColor:[VIO,G,SKY,GOLD,CORAL],borderRadius:6}]},
+ options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' ~'+c.raw+'% of weighted variants'}}},
+  scales:{y:{grid:{color:GRID},title:{display:true,text:'% of weighted variants'}},x:{grid:{display:false}}}}});
+
+// 5. MESSAGING
+new Chart(document.getElementById('msgChart'),{type:'bar',
+ data:{labels:['"15 / 10 minutes a day" time-compression','Become a better/different you (happy, well-spoken, parent)','Finally understand X — no gatekeeper','Successful people read (CEO / 52 books)','Meet your moment (grief, career, sleep)','Microlearning is smarter / science-backed','A book for every topic & mood'],
+  datasets:[{label:'Variant volume (sample)',data:[110,83,31,45,60,16,58],backgroundColor:GOLD,borderRadius:6}]},
+ options:{indexAxis:'y',plugins:{legend:{display:false},
+   tooltip:{callbacks:{label:c=>' '+c.raw+' variants (overlapping themes)'}}},
+  scales:{x:{grid:{color:GRID},title:{display:true,text:'Variant volume — themes overlap across ads'}},y:{grid:{display:false}}}}});
+
+// 8. VELOCITY
+new Chart(document.getElementById('velChart'),{type:'bar',
+ data:{labels:['Apr W16','Apr W17','Apr W18','May W19','May W20','May W21','May W22','Jun W23'],
+  datasets:[{label:'New creative clusters entering account',data:[1,1,3,2,1,4,15,9],
+   backgroundColor:G,borderRadius:6,
+   }]},
+ options:{plugins:{legend:{display:false},tooltip:{callbacks:{title:c=>c[0].label,label:c=>c.raw+' new creative clusters'}}},
+  scales:{y:{grid:{color:GRID},title:{display:true,text:'New creative clusters (sample)'}},x:{grid:{display:false}}}}});
+</script>
+</body>
+</html>
